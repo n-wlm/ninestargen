@@ -20,6 +20,11 @@ interface ControlPanelProps {
   layers: GeometryLayer[];
   selectedLayer: GeometryLayer;
   updateLayer: (id: string, partial: Partial<GeometryLayer>) => void;
+  // Undo-aware preview methods — update state without pushing to the undo
+  // stack.  Used by sliders during drag; checkpoint() is called at drag start.
+  previewUpdate?: <K extends keyof StarConfig>(key: K, value: StarConfig[K]) => void;
+  previewLayer?: (id: string, partial: Partial<GeometryLayer>) => void;
+  checkpoint?: () => void;
 }
 
 // ── Sub-components ─────────────────────────────────────────────────────────────
@@ -137,28 +142,32 @@ const NO_PETAL = new Set(['9-2', '9-4', '3-triangles', 'spike', 'kite']);
 function ControlPanel({
   config, update, onReset,
   layers, selectedLayer, updateLayer,
+  previewUpdate, previewLayer: previewLayerProp, checkpoint,
 }: ControlPanelProps) {
   const t = config.starType;
   const D = DEFAULT_CONFIG;
   const multiLayer = layers.length > 1;
 
-  // Stable per-key change handlers, built eagerly (rebuilt only when `update`
-  // changes, i.e. on selection change) so memo(SliderInput) can skip the ~12
-  // sliders whose value didn't change on a given tick.
+  // Slider onChange uses preview (no undo push); falls back to commit if
+  // preview methods aren't provided (shouldn't happen in practice).
+  const sliderUpdate = previewUpdate ?? update;
+  const sliderLayerUpdate = previewLayerProp ?? updateLayer;
+
+  // Stable per-key change handlers for slider drags (preview, no history push).
   const fieldHandlers = useMemo(() => {
     const h = {} as Record<string, (v: number) => void>;
-    for (const k of NUMERIC_FIELDS) h[k] = (v) => update(k as keyof StarConfig, v as never);
+    for (const k of NUMERIC_FIELDS) h[k] = (v) => sliderUpdate(k as keyof StarConfig, v as never);
     return h;
-  }, [update]);
+  }, [sliderUpdate]);
   const onField = (key: (typeof NUMERIC_FIELDS)[number]) => fieldHandlers[key];
 
-  // Per selected-layer-field handlers (opacity/offset).
+  // Per selected-layer-field handlers (opacity/offset) — preview mode.
   const selId = selectedLayer.id;
   const layerHandlers = useMemo(() => {
     const h = {} as Record<string, (v: number) => void>;
-    for (const k of LAYER_FIELDS) h[k] = (v) => updateLayer(selId, { [k]: v } as Partial<GeometryLayer>);
+    for (const k of LAYER_FIELDS) h[k] = (v) => sliderLayerUpdate(selId, { [k]: v } as Partial<GeometryLayer>);
     return h;
-  }, [updateLayer, selId]);
+  }, [sliderLayerUpdate, selId]);
   const onLayerField = (key: (typeof LAYER_FIELDS)[number]) => layerHandlers[key];
 
   return (
@@ -168,7 +177,7 @@ function ControlPanel({
         <span className="text-[12px] font-semibold text-[#111827] tracking-tight">Controls</span>
         <ConfirmButton
           label="Reset all"
-          message="Reset all layers and settings to the defaults? This can't be undone."
+          message="Reset all layers and settings to the defaults?"
           confirmLabel="Reset"
           onConfirm={onReset}
           destructive
@@ -201,6 +210,7 @@ function ControlPanel({
                 format={fmtPct}
                 parse={parsePercent}
                 onChange={onLayerField('opacity')}
+                onDragStart={checkpoint}
               />
               <SliderInput
                 label="Offset X"
@@ -212,6 +222,7 @@ function ControlPanel({
                 step={1}
                 format={fmtInt}
                 onChange={onLayerField('offsetX')}
+                onDragStart={checkpoint}
                 resetLabel="Set to default"
               />
               <SliderInput
@@ -224,6 +235,7 @@ function ControlPanel({
                 step={1}
                 format={fmtInt}
                 onChange={onLayerField('offsetY')}
+                onDragStart={checkpoint}
                 resetLabel="Set to default"
               />
             </>
@@ -238,6 +250,7 @@ function ControlPanel({
             step={1}
             format={fmtInt}
             onChange={onField('outerRadius')}
+            onDragStart={checkpoint}
             resetLabel="Set to default"
           />
           <SliderInput
@@ -250,6 +263,7 @@ function ControlPanel({
             step={0.01}
             format={fmtRatio}
             onChange={onField('innerRadiusRatio')}
+            onDragStart={checkpoint}
             disabled={NO_INNER_RATIO.has(t)}
           />
           <SliderInput
@@ -262,6 +276,7 @@ function ControlPanel({
             step={1}
             format={fmtDeg}
             onChange={onField('rotation')}
+            onDragStart={checkpoint}
             resetLabel="Set to default"
           />
           <SliderInput
@@ -274,6 +289,7 @@ function ControlPanel({
             step={1}
             format={fmtInt}
             onChange={onField('curveIntensity')}
+            onDragStart={checkpoint}
             disabled={NO_CURVE.has(t)}
           />
           <SliderInput
@@ -287,6 +303,7 @@ function ControlPanel({
             format={fmtPct}
             parse={parsePercent}
             onChange={onField('cornerRounding')}
+            onDragStart={checkpoint}
             disabled={NO_ROUNDING.has(t)}
           />
           <SliderInput
@@ -300,6 +317,7 @@ function ControlPanel({
             format={fmtPct}
             parse={parsePercent}
             onChange={onField('petalWidth')}
+            onDragStart={checkpoint}
             disabled={NO_PETAL.has(t)}
           />
           <SliderInput
@@ -313,6 +331,7 @@ function ControlPanel({
             format={fmtPct}
             parse={parsePercent}
             onChange={onField('petalCurve')}
+            onDragStart={checkpoint}
             disabled={NO_PETAL.has(t)}
           />
         </Section>
@@ -329,6 +348,7 @@ function ControlPanel({
             step={0.5}
             format={fmtPx}
             onChange={onField('strokeWidth')}
+            onDragStart={checkpoint}
           />
           {config.strokeWidth > 0 && (
             <>
@@ -388,6 +408,7 @@ function ControlPanel({
             step={1}
             format={fmtPx}
             onChange={onField('glowRadius')}
+            onDragStart={checkpoint}
           />
           {config.glowRadius > 0 && (
             <ColorControl
@@ -406,6 +427,7 @@ function ControlPanel({
             step={1}
             format={fmtPx}
             onChange={onField('shadowBlur')}
+            onDragStart={checkpoint}
           />
           {config.shadowBlur > 0 && (
             <ColorControl
@@ -459,6 +481,7 @@ function ControlPanel({
                 step={1}
                 format={fmtPx}
                 onChange={onField('outerContainerPadding')}
+            onDragStart={checkpoint}
               />
               <ColorControl
                 label="Stroke"

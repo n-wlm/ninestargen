@@ -19,7 +19,12 @@ const TemplatesModal = dynamic(() => import("@/components/TemplatesModal"), {
 // top bar (home): Templates, About, What's new. Pathname-aware — on home it
 // applies a preset in place via the `nsg:apply-preset` event the generator
 // listens for; elsewhere it navigates to the encoded URL.
-function HeaderNav() {
+interface HeaderNavProps {
+  canRedo?: boolean;
+  onRedo?: () => void;
+}
+
+function HeaderNav({ canRedo, onRedo }: HeaderNavProps = {}) {
   const [showTemplates, setShowTemplates] = useState(false);
   const [showWhatsNew, setShowWhatsNew] = useState(false);
   const [showAbout, setShowAbout] = useState(false);
@@ -141,6 +146,17 @@ function HeaderNav() {
         </button>
         {menuOpen && (
           <div className="absolute top-full right-0 mt-1.5 w-40 bg-white rounded-lg shadow-lg border border-[#E5E7EB] overflow-hidden z-50 py-1">
+            {onRedo && (
+              <button
+                onClick={() => { setMenuOpen(false); onRedo(); }}
+                disabled={!canRedo}
+                className="w-full text-left px-3 py-2 text-[13px] hover:bg-[#F9FAFB] disabled:text-[#D1D5DB] disabled:bg-transparent flex justify-between items-center"
+              >
+                <span className={!canRedo ? 'text-[#D1D5DB]' : 'text-[#374151]'}>Redo</span>
+                <span className="text-[10px] text-[#9CA3AF]">⌘⇧Z</span>
+              </button>
+            )}
+            {onRedo && <div className="mx-3 my-1 border-b border-[#F3F4F6]" />}
             <button onClick={() => { setMenuOpen(false); setShowTemplates(true); }} className="w-full text-left px-3 py-2 text-[13px] text-[#374151] hover:bg-[#F9FAFB]">Templates</button>
             <button onClick={() => { setMenuOpen(false); setShowAbout(true); }} className="w-full text-left px-3 py-2 text-[13px] text-[#374151] hover:bg-[#F9FAFB]">About</button>
             <button onClick={() => { setMenuOpen(false); openWhatsNew(); }} className="w-full text-left px-3 py-2 text-[13px] text-[#374151] hover:bg-[#F9FAFB] flex items-center justify-between">

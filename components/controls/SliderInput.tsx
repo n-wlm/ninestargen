@@ -30,6 +30,8 @@ interface SliderInputProps {
   /** Magnetic snap targets (model units) applied while dragging the slider. */
   snap?: number[];
   onChange: (v: number) => void;
+  /** Called once when a slider drag begins (pointer-down). Use to set an undo checkpoint. */
+  onDragStart?: () => void;
   disabled?: boolean;
   /** Shown in place of the value when disabled, explaining why. */
   disabledHint?: string;
@@ -48,6 +50,7 @@ function SliderInput({
   parse,
   snap,
   onChange,
+  onDragStart,
   disabled,
   disabledHint = 'Not for this shape',
   resetLabel,
@@ -167,6 +170,7 @@ function SliderInput({
           step={step}
           value={[Math.min(max, Math.max(min, value))]}
           onValueChange={(v) => onChange(applySnap(Array.isArray(v) ? v[0] : v))}
+          onDragStart={onDragStart}
           className="w-full"
         />
       </div>

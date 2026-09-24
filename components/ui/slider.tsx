@@ -8,12 +8,15 @@ interface SliderProps {
   step?: number;
   className?: string;
   onValueChange?: (value: number | number[]) => void;
+  /** Called once on pointer-down (drag start). Use to set an undo checkpoint. */
+  onDragStart?: () => void;
   disabled?: boolean;
 }
 
 export function Slider({
   value,
   onValueChange,
+  onDragStart,
   min = 0,
   max = 100,
   step = 1,
@@ -31,6 +34,10 @@ export function Slider({
       step={step}
       value={val}
       disabled={disabled}
+      onPointerDown={() => {
+        if (disabled || !onDragStart) return;
+        onDragStart();
+      }}
       onChange={(e) => onValueChange?.(parseFloat(e.target.value))}
       className={`nsg-slider ${className}`}
       style={{

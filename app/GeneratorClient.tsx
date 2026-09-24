@@ -38,6 +38,8 @@ import {
 
 type Mode = 'geometry' | 'images';
 
+import UndoRedoButtons from '@/components/generator/UndoRedoButtons';
+
 // Images mode uses a teal accent to feel distinct from geometry's indigo.
 const IMAGES_ACCENT = {
   '--nsg-accent': '#0D9488',
@@ -67,6 +69,45 @@ function Generator() {
   const modeRef = useRef<Mode>('geometry');
   useEffect(() => { starConfigRef.current = star.config; }, [star.config]);
   useEffect(() => { compConfigRef.current = comp.config; }, [comp.config]);
+  useEffect(() => { modeRef.current = mode; }, [mode]);
+
+  // Undo/Redo dispatch based on current mode
+  const activeCanUndo = mode === 'geometry' ? star.canUndo : comp.canUndo;
+  const activeCanRedo = mode === 'geometry' ? star.canRedo : comp.canRedo;
+  
+  const starUndo = star.undo;
+  const compUndo = comp.undo;
+  const activeUndo = useCallback(() => {
+    if (modeRef.current === 'geometry') starUndo();
+    else compUndo();
+  }, [starUndo, compUndo]);
+
+  const starRedo = star.redo;
+  const compRedo = comp.redo;
+  const activeRedo = useCallback(() => {
+    if (modeRef.current === 'geometry') starRedo();
+    else compRedo();
+  }, [starRedo, compRedo]);
+
+  useEffect(() => {
+    function handler(e: KeyboardEvent) {
+      // Don't intercept if focus is inside a text input (native undo should work there)
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const mod = e.metaKey || e.ctrlKey;
+      if (!mod || e.key.toLowerCase() !== 'z') return;
+
+      e.preventDefault();
+      if (e.shiftKey) {
+        activeRedo();
+      } else {
+        activeUndo();
+      }
+    }
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [activeUndo, activeRedo]);
 
   // Legacy flat view of the selected layer + canvas. The control panel (and
   // the single-config URL sync) still speak StarConfig; the layer UI and the
@@ -76,7 +117,9 @@ function Generator() {
     [star.selectedLayer, star.config],
   );
 
-  const { updateLayer, selectedLayerId, update: updateCanvas, setConfig: setStarComposition } = star;
+  const { updateLayer, selectedLayerId, update: updateCanvas, setConfig: setStarComposition, previewLayer: pLayer, previewCanvas: pCanvas } = star;
+  
+  // Commit updates
   const update = useCallback(
     <K extends keyof StarConfig>(key: K, value: StarConfig[K]) => {
       if (isGeometryCanvasKey(key)) {
@@ -86,6 +129,18 @@ function Generator() {
       }
     },
     [updateCanvas, updateLayer, selectedLayerId],
+  );
+
+  // Preview updates (no history push)
+  const previewUpdate = useCallback(
+    <K extends keyof StarConfig>(key: K, value: StarConfig[K]) => {
+      if (isGeometryCanvasKey(key)) {
+        pCanvas(key, value as GeometryComposition[typeof key]);
+      } else {
+        pLayer(selectedLayerId, { [key]: value } as Partial<GeometryLayer>);
+      }
+    },
+    [pCanvas, pLayer, selectedLayerId],
   );
   const [snapKey, setSnapKey] = useState(0);
 
@@ -331,7 +386,13 @@ function Generator() {
         <Wordmark mode={mode} />
         <ModeSwitch mode={mode} onChange={setMode} />
         <div className="ml-auto flex items-center gap-1.5 sm:gap-3">
-          <HeaderNav />
+          <UndoRedoButtons
+            canUndo={activeCanUndo}
+            canRedo={activeCanRedo}
+            onUndo={activeUndo}
+            onRedo={activeRedo}
+          />
+          <HeaderNav canRedo={activeCanRedo} onRedo={activeRedo} />
           <ActionsCluster
             entriesCount={entries.length}
             onOpenHistory={onOpenHistory}
@@ -371,6 +432,9 @@ function Generator() {
                 updateLayer={comp.updateLayer}
                 selectedLayer={comp.selectedLayer}
                 onReset={comp.reset}
+                previewUpdate={comp.previewCanvas}
+                previewLayer={comp.previewLayer}
+                checkpoint={comp.checkpoint}
               />
             ) : (
               <ControlPanel
@@ -380,6 +444,9 @@ function Generator() {
                 layers={star.config.layers}
                 selectedLayer={star.selectedLayer}
                 updateLayer={star.updateLayer}
+                previewUpdate={previewUpdate}
+                previewLayer={pLayer}
+                checkpoint={star.checkpoint}
               />
             )}
           </div>

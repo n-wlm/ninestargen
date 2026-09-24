@@ -20,6 +20,11 @@ interface ImageControlPanelProps {
   updateLayer: (id: string, partial: Partial<ImageLayer>) => void;
   selectedLayer: ImageLayer | undefined;
   onReset: () => void;
+  // Undo-aware preview methods — update state without pushing to the undo
+  // stack.  Used by sliders during drag; checkpoint() is called at drag start.
+  previewUpdate?: <K extends keyof CompositionConfig>(key: K, value: CompositionConfig[K]) => void;
+  previewLayer?: (id: string, partial: Partial<ImageLayer>) => void;
+  checkpoint?: () => void;
 }
 
 const COUNT_OPTIONS: { value: string; label: string }[] = [
@@ -40,7 +45,11 @@ const OUTER_CONTAINERS: { value: CompositionConfig['outerContainer']; label: str
 // The per-layer property controls for the SELECTED image layer — mirrors the
 // geometry ControlPanel's selected-layer pattern (the layer LIST is in the
 // floating LayersPanel).
-function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer: (id: string, p: Partial<ImageLayer>) => void }) {
+function LayerControls({ layer, updateLayer, checkpoint }: {
+  layer: ImageLayer;
+  updateLayer: (id: string, p: Partial<ImageLayer>) => void;
+  checkpoint?: () => void;
+}) {
   const id = layer.id;
   // Stable per-key handlers (built eagerly) so memo(SliderInput) skips unchanged sliders.
   const handlers = useMemo(() => {
@@ -74,6 +83,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           format={fmtDeg}
           snap={angleSnap}
           onChange={onField('angleOffset')}
+          onDragStart={checkpoint}
           resetLabel="Set to default"
         />
       </Section>
@@ -89,6 +99,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           step={LAYER_LIMITS.scale.step}
           format={fmtInt}
           onChange={onField('scale')}
+          onDragStart={checkpoint}
         />
         <SliderInput
           label="Radius"
@@ -100,6 +111,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           step={LAYER_LIMITS.radius.step}
           format={fmtInt}
           onChange={onField('radius')}
+          onDragStart={checkpoint}
         />
         <SliderInput
           label="Spin"
@@ -111,6 +123,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           step={LAYER_LIMITS.spin.step}
           format={fmtDeg}
           onChange={onField('spin')}
+          onDragStart={checkpoint}
         />
         <SliderInput
           label="Offset X"
@@ -122,6 +135,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           step={LAYER_LIMITS.offsetX.step}
           format={fmtInt}
           onChange={onField('offsetX')}
+          onDragStart={checkpoint}
         />
         <SliderInput
           label="Offset Y"
@@ -133,6 +147,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           step={LAYER_LIMITS.offsetY.step}
           format={fmtInt}
           onChange={onField('offsetY')}
+          onDragStart={checkpoint}
         />
         <SliderInput
           label="Opacity"
@@ -145,6 +160,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
           format={fmtPct}
           parse={parsePercent}
           onChange={onField('opacity')}
+          onDragStart={checkpoint}
         />
       </Section>
     </>
@@ -153,6 +169,7 @@ function LayerControls({ layer, updateLayer }: { layer: ImageLayer; updateLayer:
 
 function ImageControlPanel({
   config, update, addLayer, updateLayer, selectedLayer, onReset,
+  previewUpdate, previewLayer: previewLayerProp, checkpoint,
 }: ImageControlPanelProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
@@ -193,7 +210,7 @@ function ImageControlPanel({
         {hasLayers && (
           <ConfirmButton
             label="Clear all"
-            message="Remove all layers? This can't be undone."
+            message="Remove all layers?"
             confirmLabel="Clear"
             onConfirm={onReset}
             destructive
@@ -222,7 +239,7 @@ function ImageControlPanel({
         {/* SELECTED LAYER — arrangement + transform. Before the first image the
             same controls show greyed-out behind an "add an image" hint. */}
         {selectedLayer ? (
-          <LayerControls layer={selectedLayer} updateLayer={updateLayer} />
+          <LayerControls layer={selectedLayer} updateLayer={previewLayerProp ?? updateLayer} checkpoint={checkpoint} />
         ) : (
           <>
             <p className="px-4 pt-3.5 pb-1 text-[11px] text-[#9CA3AF] leading-snug">
@@ -276,7 +293,8 @@ function ImageControlPanel({
                 max={60}
                 step={1}
                 format={(v) => `${v}px`}
-                onChange={(v) => update('outerContainerPadding', v)}
+                onChange={(v) => (previewUpdate ?? update)('outerContainerPadding', v)}
+                onDragStart={checkpoint}
               />
               <ColorControl
                 label="Stroke"
