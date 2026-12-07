@@ -14,6 +14,13 @@ the sections touched, and a one-line summary.
 
 ## 2026-12-07
 
+- Dependency update (branch `chore/deps-update`): Next.js 16.2.1 → 16.5.1 and
+  eslint-config-next 16.5.1 (closes all Next advisories incl. 5 critical RCEs),
+  React/React DOM 19.2.4 → 19.3.1, minor updates within ranges (base-ui,
+  lucide-react, motion 12.x, tailwind, tailwind-merge, types), `npm audit fix`.
+  `shadcn` moved to devDependencies so its CLI server deps (express, hono, MCP
+  SDK) leave the runtime tree. `npm audit`: 35 → 0. Updated overview (tech stack).
+
 - New star type **Swirl Star** (`swirl`, branch `feature/swirl-star`), modelled
   on a drawn nine-pointed star the owner supplied as a photo: arcs from tip to
   tip around a centre circle. Three new per-layer fields `swirlSpan`,
