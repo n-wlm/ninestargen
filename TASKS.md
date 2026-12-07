@@ -1,6 +1,21 @@
 # TASKS.md — Source of Truth
 
 ## Aktuelles Ziel
+**Swirl Star (branch `feature/swirl-star`, 2026-12-07)** — ✅ Code fertig, ⏳ Blick des Owners im Browser offen.
+Neuer siebter Stern-Typ `swirl` nach einem Foto des Owners (gezeichneter Neunstern: Bögen von
+Spitze zu Spitze um einen Kreis in der Mitte).
+- `lib/star-geometry.ts` `buildSwirl`: ein Bogen in Polarform, Radius `r + (R − r)·|u|^wrap`,
+  Winkel `mid + u·halfSweep + twist·(1 − u²)`, als kubische Segmente ausgegeben.
+- Drei neue Layer-Felder `swirlSpan` (1–8, Standard 6), `swirlWrap` (1–12, Standard 4.5),
+  `swirlTwist` (Grad, Standard 25), URL-Keys `sp`/`wr`/`tw`; `innerRadiusRatio` ist der Kreis.
+  Additiv, alte Links und History laden unverändert.
+- Regler in `ControlPanel` (für die anderen Typen deaktiviert, wie bei Petal), In-App-Changelog 1.3.4.
+- Verifiziert: tsc ✓ lint ✓ build ✓; Node-Harness für Randfälle (Span 0–9, Wrap < 1, großer Twist,
+  kein NaN, nichts über den Außenradius) und URL-Hin-und-Rückweg; Abgleich mit dem Foto über
+  gerenderte Varianten.
+- **Offen (Naim):** Blick im echten Browser, Name und Standardwerte bestätigen, Push + PR.
+
+## Ziel davor (Restore-from-file)
 **Restore-from-file (branch `feature/restore-from-file`, 2026-07-06)** — ✅ Code fertig, ⏳ Live-Pass offen.
 Downloadete Geometry-Dateien sind wieder hochladbar → Design wird aus im Bild eingebetteten
 Metadaten rekonstruiert (nicht aus Pixeln), im **selben Standard wie die URL**.
@@ -27,7 +42,7 @@ Metadaten rekonstruiert (nicht aus Pixeln), im **selben Standard wie die URL**.
   Metadaten-Stripping; Panel-Interaktion + Restore-Confirm-Klickpfad (Preview-Tab hier
   backgrounded → nur SSR/Harness). Naim pusht + öffnet PR.
 
-## Ziel davor
+## Noch davor
 **Feature-Ausbau 2026-07** — zwei aufeinander aufbauende Arbeitsströme:
 1. **Feature-Stack** (Plan `eager-meandering-meteor.md`, freigegeben 2026-07-03):
    Farbauswahl v2, „What's new", Template-Kuration, Geometry-Layer. → weitgehend fertig.

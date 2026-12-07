@@ -130,14 +130,15 @@ const OUTER_CONTAINERS: { value: StarConfig['outerContainer']; label: string }[]
 // stable per-key onChange handlers once.
 const NUMERIC_FIELDS = [
   'outerRadius', 'innerRadiusRatio', 'rotation', 'curveIntensity', 'cornerRounding',
-  'petalWidth', 'petalCurve', 'strokeWidth', 'glowRadius', 'shadowBlur', 'outerContainerPadding',
+  'petalWidth', 'petalCurve', 'swirlSpan', 'swirlWrap', 'swirlTwist', 'strokeWidth', 'glowRadius', 'shadowBlur', 'outerContainerPadding',
 ] as const;
 const LAYER_FIELDS = ['opacity', 'offsetX', 'offsetY'] as const;
 
 const NO_INNER_RATIO = new Set(['9-2', '9-4', '3-triangles', 'petal']);
-const NO_CURVE = new Set(['petal']);
-const NO_ROUNDING = new Set(['petal']);
-const NO_PETAL = new Set(['9-2', '9-4', '3-triangles', 'spike', 'kite']);
+const NO_CURVE = new Set(['petal', 'swirl']);
+const NO_ROUNDING = new Set(['petal', 'swirl']);
+const NO_PETAL = new Set(['9-2', '9-4', '3-triangles', 'spike', 'kite', 'swirl']);
+const NO_SWIRL = new Set(['9-2', '9-4', '3-triangles', 'spike', 'kite', 'petal']);
 
 function ControlPanel({
   config, update, onReset,
@@ -333,6 +334,45 @@ function ControlPanel({
             onChange={onField('petalCurve')}
             onDragStart={checkpoint}
             disabled={NO_PETAL.has(t)}
+          />
+          <SliderInput
+            label="Swirl Span"
+            tooltip="How many tips each arc travels around the center before it lands"
+            value={config.swirlSpan}
+            defaultValue={D.swirlSpan}
+            min={1}
+            max={8}
+            step={1}
+            format={fmtInt}
+            onChange={onField('swirlSpan')}
+            onDragStart={checkpoint}
+            disabled={NO_SWIRL.has(t)}
+          />
+          <SliderInput
+            label="Swirl Wrap"
+            tooltip="How long each arc follows the center circle before it leaves for its tip"
+            value={config.swirlWrap}
+            defaultValue={D.swirlWrap}
+            min={1}
+            max={12}
+            step={0.1}
+            format={fmtRatio}
+            onChange={onField('swirlWrap')}
+            onDragStart={checkpoint}
+            disabled={NO_SWIRL.has(t)}
+          />
+          <SliderInput
+            label="Swirl Twist"
+            tooltip="Turn the center against the tips, left (negative) or right (positive)"
+            value={config.swirlTwist}
+            defaultValue={D.swirlTwist}
+            min={-40}
+            max={40}
+            step={1}
+            format={fmtDeg}
+            onChange={onField('swirlTwist')}
+            onDragStart={checkpoint}
+            disabled={NO_SWIRL.has(t)}
           />
         </Section>
 

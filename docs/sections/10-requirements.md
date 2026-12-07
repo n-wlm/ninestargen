@@ -3,7 +3,7 @@ id: requirements
 title: Requirements
 order: 10
 status: current
-last_updated: 2026-07-06
+last_updated: 2026-12-07
 owner: @naim
 linked_paths: app/GeneratorClient.tsx, components/controls/, lib/export.ts, lib/project-metadata.ts
 summary: What the two modes must do, plus the technical constraints they operate under.
@@ -28,7 +28,7 @@ summary: What the two modes must do, plus the technical constraints they operate
 | ID | Requirement | Priority |
 | --- | --- | --- |
 | FR-01 | Switch between **Geometry** and **Images** modes in the same layout | must |
-| FR-02 | Geometry: 6 star types with sliders for radius, inner ratio, rotation, curve, rounding, plus fill/stroke/container/effects | must |
+| FR-02 | Geometry: 7 star types with sliders for radius, inner ratio, rotation, curve, rounding, and per-type parameters (petal, swirl), plus fill/stroke/container/effects | must |
 | FR-03 | Geometry: encode the full design in the URL and offer a share link | must |
 | FR-04 | Images: upload SVG/PNG/JPG (≤5 MB) as layers (max 15) | must |
 | FR-05 | Images: arrange each layer in **9 or 3**-fold symmetry, **rotate or mirror** | must |

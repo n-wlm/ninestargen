@@ -28,6 +28,9 @@ export type StarShapeProps = Pick<
   | 'shadowColor'
   | 'petalWidth'
   | 'petalCurve'
+  | 'swirlSpan'
+  | 'swirlWrap'
+  | 'swirlTwist'
 >;
 
 export interface GeometryLayer extends StarShapeProps {
@@ -61,6 +64,7 @@ const STAR_SHAPE_KEYS = [
   'gradientDirection', 'fillOpacity', 'strokeColor', 'strokeWidth',
   'strokeDash', 'showInnerPolygon', 'innerPolygonColor', 'glowColor',
   'glowRadius', 'shadowBlur', 'shadowColor', 'petalWidth', 'petalCurve',
+  'swirlSpan', 'swirlWrap', 'swirlTwist',
 ] as const satisfies readonly (keyof StarShapeProps)[];
 
 export const GEOMETRY_CANVAS_KEYS = [

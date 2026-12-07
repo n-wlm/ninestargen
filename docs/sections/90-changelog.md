@@ -3,7 +3,7 @@ id: changelog
 title: Changelog
 order: 90
 status: current
-last_updated: 2026-06-10
+last_updated: 2026-12-07
 owner: @naim
 linked_paths: 
 summary: A running log of documentation updates, newest first.
@@ -11,6 +11,16 @@ summary: A running log of documentation updates, newest first.
 
 Append one entry per documentation update, newest first. Each records the date,
 the sections touched, and a one-line summary.
+
+## 2026-12-07
+
+- New star type **Swirl Star** (`swirl`, branch `feature/swirl-star`), modelled
+  on a drawn nine-pointed star the owner supplied as a photo: arcs from tip to
+  tip around a centre circle. Three new per-layer fields `swirlSpan`,
+  `swirlWrap`, `swirlTwist` (URL keys `sp`, `wr`, `tw`), additive, so old links,
+  history entries and embedded file metadata load unchanged. `innerRadiusRatio`
+  sets the circle. In-app changelog 1.3.4. Updated overview, requirements
+  (FR-02), data-model.
 
 ## 2026-07-06
 

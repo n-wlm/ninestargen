@@ -80,7 +80,7 @@ desktop `ExportPanel` and mobile `MobileExportFab` were removed in R1.)
 Everything is **SVG**, on a fixed `600×600` viewBox centred at `(300,300)`.
 
 - **Geometry**: [lib/star-geometry.ts](lib/star-geometry.ts) builds path strings
-  from `StarConfig`; [StarPreview](components/StarPreview.tsx) renders them with
+  from `StarConfig`, one builder per star type (seven types, see Data model); [StarPreview](components/StarPreview.tsx) renders them with
   gradients, filters (glow/shadow), and an optional container.
 - **Images**: [ImagePreview](components/ImagePreview.tsx) places each visible
   layer `count` (or `2×count` when mirrored) times via SVG `transform`, each an

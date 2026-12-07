@@ -89,7 +89,9 @@ Danger `#EF4444`. Fonts: Inter (UI), JetBrains Mono (numeric/hex fields).
   `StarPreview`; image thumbnails an `<img>`.
 - **ControlPanel (geometry)**: the selected star's Type / Shape / Stroke / Fill /
   Effects; per-layer **Layer Opacity / Offset X / Offset Y** appear in Shape only
-  when >1 layer. `MAX_GEOMETRY_LAYERS = 15` (the floating panel scrolls past a
+  when >1 layer. Sliders that belong to one star type (Petal Width / Curve,
+  Swirl Span / Wrap / Twist) stay in the list and are disabled for the other
+  types. `MAX_GEOMETRY_LAYERS = 15` (the floating panel scrolls past a
   few). Background + Outer Container sit under
   a **Canvas** `GroupLabel` (composition-level), separated by a divider not tabs.
 - **ImageControlPanel**: the selected image layer's **Arrangement** (count 9/3,
