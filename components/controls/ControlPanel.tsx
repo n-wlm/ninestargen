@@ -341,7 +341,7 @@ function ControlPanel({
             value={config.swirlSpan}
             defaultValue={D.swirlSpan}
             min={1}
-            max={8}
+            max={18}
             step={1}
             format={fmtInt}
             onChange={onField('swirlSpan')}
@@ -366,8 +366,8 @@ function ControlPanel({
             tooltip="Turn the center against the tips, left (negative) or right (positive)"
             value={config.swirlTwist}
             defaultValue={D.swirlTwist}
-            min={-40}
-            max={40}
+            min={-180}
+            max={180}
             step={1}
             format={fmtDeg}
             onChange={onField('swirlTwist')}

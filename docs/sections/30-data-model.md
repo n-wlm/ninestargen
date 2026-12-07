@@ -68,7 +68,7 @@ parameters of their own, the sliders of the other types are disabled for them
 | Type | Fields | Meaning |
 | --- | --- | --- |
 | `petal` | `petalWidth`, `petalCurve` | width and curvature of each petal |
-| `swirl` | `swirlSpan` (1–8, default 6), `swirlWrap` (1–12, default 4.5), `swirlTwist` (degrees, −40–40, default 25), plus the shared `innerRadiusRatio` | see below |
+| `swirl` | `swirlSpan` (1–18, default 6), `swirlWrap` (1–12, default 4.5), `swirlTwist` (degrees, −180–180, default 25), plus the shared `innerRadiusRatio` | see below |
 
 **Swirl Star.** Each arc runs from one tip around the centre to the tip
 `swirlSpan` places further on and touches a centre circle of radius
@@ -76,10 +76,12 @@ parameters of their own, the sliders of the other types are disabled for them
 (start tip) to 1 (end tip): radius `r + (R − r)·|u|^swirlWrap`, angle
 `mid + u·halfSweep + swirlTwist·(1 − u²)`. A higher wrap keeps the arc on the
 circle for longer and narrows the tips, twist turns the wrapped middle against
-the fixed tips and gives the star a direction of spin. A span that shares a
-factor with 9 (3 or 6) falls into three separate loops, every other span is one
-closed line. The path is emitted as cubic segments (four per tip an arc
-passes), so SVG exports stay smooth at any size. URL keys: `sp`, `wr`, `tw`.
+the fixed tips and gives the star a direction of spin. From a span of 9 up an arc
+goes once or more all the way round the centre before it lands. A span that
+shares a factor with 9 falls into separate loops (three for 3, 6, 12, 15, nine
+for 9 and 18, where every arc returns to its own tip), every other span is one
+closed line. The path is emitted as cubic segments (one per 10° of turn), so
+SVG exports stay smooth at any size. URL keys: `sp`, `wr`, `tw`.
 
 ## GeometryComposition & GeometryLayer — geometry layers
 

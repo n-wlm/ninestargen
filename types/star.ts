@@ -59,9 +59,9 @@ export interface StarConfig {
   petalCurve: number;
 
   // --- Swirl-specific ---
-  swirlSpan: number;          // 1–8: tips each arc travels around the centre
+  swirlSpan: number;          // 1–18: tips each arc travels around the centre
   swirlWrap: number;          // 1–12: how long each arc hugs the centre circle
-  swirlTwist: number;         // -40–40 (degrees): turns the centre against the tips
+  swirlTwist: number;         // -180–180 (degrees): turns the centre against the tips
 
   // --- Export ---
   exportWidth: number;

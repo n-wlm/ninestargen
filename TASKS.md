@@ -6,7 +6,7 @@ Neuer siebter Stern-Typ `swirl` nach einem Foto des Owners (gezeichneter Neunste
 Spitze zu Spitze um einen Kreis in der Mitte).
 - `lib/star-geometry.ts` `buildSwirl`: ein Bogen in Polarform, Radius `r + (R − r)·|u|^wrap`,
   Winkel `mid + u·halfSweep + twist·(1 − u²)`, als kubische Segmente ausgegeben.
-- Drei neue Layer-Felder `swirlSpan` (1–8, Standard 6), `swirlWrap` (1–12, Standard 4.5),
+- Drei neue Layer-Felder `swirlSpan` (1–18, Standard 6), `swirlWrap` (1–12, Standard 4.5),
   `swirlTwist` (Grad, Standard 25), URL-Keys `sp`/`wr`/`tw`; `innerRadiusRatio` ist der Kreis.
   Additiv, alte Links und History laden unverändert.
 - Regler in `ControlPanel` (für die anderen Typen deaktiviert, wie bei Petal), In-App-Changelog 1.3.4.
