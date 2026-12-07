@@ -64,10 +64,10 @@ See the **Architecture** section for how these fit together.
 
 | Tech | Why |
 | --- | --- |
-| Next.js 16 (App Router, Turbopack) | React framework + build; static-friendly, deploys on Vercel |
-| React 19 + TypeScript 5 | UI and type safety |
+| Next.js 16.5 (App Router, Turbopack) | React framework + build; static-friendly, deploys on Vercel |
+| React 19.3 + TypeScript 5 | UI and type safety |
 | Tailwind CSS 4 | All styling is inline utility classes; no CSS modules |
-| shadcn/ui + @base-ui/react | Base UI primitives (button, slider, tabs, …) |
+| shadcn/ui + @base-ui/react | Base UI primitives (button, slider, tabs, …); the `shadcn` package is a dev dependency (CLI + `shadcn/tailwind.css`, build-time only) |
 | motion | Animations (panels, modals, transitions) |
 | lucide-react | Icons |
 

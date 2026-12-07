@@ -1,7 +1,16 @@
 # TASKS.md — Source of Truth
 
 ## Aktuelles Ziel
-**Swirl Star (branch `feature/swirl-star`, 2026-12-07)** — ✅ Code fertig, ⏳ Blick des Owners im Browser offen.
+**Dependency-Update (branch `chore/deps-update`, 2026-12-07)** — ✅ Code fertig, ⏳ Merge durch Naim.
+Owner-Freigabe im Chat: „Umfang 3“ (Sicherheit + kleinere Updates + shadcn nach devDependencies).
+- next / eslint-config-next 16.2.1 → 16.5.1 (exakt gepinnt), react / react-dom 19.2.4 → 19.3.1,
+  `npm update` innerhalb der Bereiche, `npm audit fix`; `shadcn` 4.24.1 in devDependencies
+  (nur CLI und `shadcn/tailwind.css` zur Build-Zeit).
+- `npm audit`: 35 Lücken (3 kritisch) → 0. Bewusst nicht: TypeScript 7, motion 15, @types/node 26 (Major).
+- Verifiziert: tsc ✓ lint ✓ build ✓, `next start` lokal: alle Routen und Assets 200; Vercel-Preview.
+
+## Ziel davor (Swirl Star)
+**Swirl Star (branch `feature/swirl-star`, 2026-12-07)** — ✅ gemergt (PR #1), live als 1.3.4.
 Neuer siebter Stern-Typ `swirl` nach einem Foto des Owners (gezeichneter Neunstern: Bögen von
 Spitze zu Spitze um einen Kreis in der Mitte).
 - `lib/star-geometry.ts` `buildSwirl`: ein Bogen in Polarform, Radius `r + (R − r)·|u|^wrap`,
@@ -13,7 +22,6 @@ Spitze zu Spitze um einen Kreis in der Mitte).
 - Verifiziert: tsc ✓ lint ✓ build ✓; Node-Harness für Randfälle (Span 0–9, Wrap < 1, großer Twist,
   kein NaN, nichts über den Außenradius) und URL-Hin-und-Rückweg; Abgleich mit dem Foto über
   gerenderte Varianten.
-- **Offen (Naim):** Blick im echten Browser, Name und Standardwerte bestätigen, Push + PR.
 
 ## Ziel davor (Restore-from-file)
 **Restore-from-file (branch `feature/restore-from-file`, 2026-07-06)** — ✅ Code fertig, ⏳ Live-Pass offen.
