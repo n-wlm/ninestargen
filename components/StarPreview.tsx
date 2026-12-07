@@ -58,16 +58,16 @@ const StarLayerGroup = memo(function StarLayerGroup({ layer }: { layer: Geometry
   // Depend only on the GEOMETRIC fields buildStarPaths reads — so a colour /
   // opacity / stroke / effect change (which replaces the layer object) doesn't
   // rebuild the path strings, only re-applies fill/stroke attributes.
-  const { starType, outerRadius, innerRadiusRatio, rotation, curveIntensity, cornerRounding, petalWidth, petalCurve, showInnerPolygon } = layer;
+  const { starType, outerRadius, innerRadiusRatio, rotation, curveIntensity, cornerRounding, petalWidth, petalCurve, swirlSpan, swirlWrap, swirlTwist, showInnerPolygon } = layer;
   const paths = useMemo(
     () => buildStarPaths(cx, cy, layer),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cx, cy, starType, outerRadius, innerRadiusRatio, rotation, curveIntensity, cornerRounding, petalWidth, petalCurve],
+    [cx, cy, starType, outerRadius, innerRadiusRatio, rotation, curveIntensity, cornerRounding, petalWidth, petalCurve, swirlSpan, swirlWrap, swirlTwist],
   );
   const innerPath = useMemo(
     () => (showInnerPolygon ? buildInnerPolygonPath(cx, cy, layer) : null),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [cx, cy, showInnerPolygon, starType, outerRadius, innerRadiusRatio, rotation, curveIntensity, cornerRounding, petalWidth, petalCurve],
+    [cx, cy, showInnerPolygon, starType, outerRadius, innerRadiusRatio, rotation, curveIntensity, cornerRounding, petalWidth, petalCurve, swirlSpan, swirlWrap, swirlTwist],
   );
 
   const fill =

@@ -203,6 +203,73 @@ function buildPetal(cx: number, cy: number, cfg: StarShapeProps): string[] {
   return [parts.join(' ')];
 }
 
+// ── Swirl Star ────────────────────────────────────────────────────────────────
+// Arcs that run from one tip around the centre to the tip `swirlSpan` places
+// further on. From 9 up an arc goes once or more all the way round first. One arc in polar form, u from -1 (start tip) to 1 (end tip):
+//   radius = r + (R - r) * |u|^wrap     touches the centre circle at u = 0
+//   angle  = mid + u * halfSweep + twist * (1 - u²)
+// A higher wrap keeps the arc on the circle for longer and makes it leave for
+// the tip more steeply, so the tips get narrower. Twist turns the wrapped
+// middle against the fixed tips, which makes the two sides of every tip unequal
+// and gives the star a direction of spin.
+const SWIRL_SEGMENT_ANGLE = (10 * Math.PI) / 180; // at most this much turn per cubic segment
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b);
+}
+
+function buildSwirl(cx: number, cy: number, cfg: StarShapeProps): string[] {
+  const R = cfg.outerRadius;
+  const r = R * cfg.innerRadiusRatio;
+  const baseRot = toRad(cfg.rotation);
+  const span = Math.max(1, Math.round(cfg.swirlSpan));
+  const wrap = Math.max(1, cfg.swirlWrap); // below 1 the arc kinks at the circle
+  const twist = toRad(cfg.swirlTwist);
+  const tipStep = TWO_PI / N;
+  const halfSweep = (span * tipStep) / 2;
+
+  // Point and derivative (per unit u) of the arc whose middle sits at `mid`.
+  const at = (mid: number, u: number) => {
+    const a = Math.abs(u);
+    const rho = r + (R - r) * a ** wrap;
+    const dRho = wrap * (R - r) * a ** (wrap - 1) * Math.sign(u);
+    const theta = mid + u * halfSweep + twist * (1 - u * u);
+    const dTheta = halfSweep - 2 * twist * u;
+    const cos = Math.cos(theta), sin = Math.sin(theta);
+    return {
+      p: [cx + rho * cos, cy + rho * sin] as [number, number],
+      d: [dRho * cos - rho * dTheta * sin, dRho * sin + rho * dTheta * cos] as [number, number],
+    };
+  };
+
+  // Following the arcs tip to tip closes after 9 / loops arcs, so a span that
+  // shares a factor with 9 falls into separate loops: three for 3, 6, 12, 15,
+  // nine for 9 and 18 (every arc returns to its own tip).
+  const loops = gcd(span, N);
+  // Twist adds turning on one half of the arc, so it counts towards the sweep.
+  const segments = Math.ceil((2 * halfSweep + 2 * Math.abs(twist)) / SWIRL_SEGMENT_ANGLE);
+  const du = 2 / segments;
+  const parts: string[] = [];
+  for (let loop = 0; loop < loops; loop++) {
+    for (let k = 0; k < N / loops; k++) {
+      const mid = baseRot + (loop + k * span) * tipStep + halfSweep;
+      let from = at(mid, -1);
+      if (k === 0) parts.push(moveTo(from.p));
+      for (let s = 1; s <= segments; s++) {
+        const to = at(mid, -1 + s * du);
+        parts.push(curveTo(
+          [from.p[0] + (from.d[0] * du) / 3, from.p[1] + (from.d[1] * du) / 3],
+          [to.p[0] - (to.d[0] * du) / 3, to.p[1] - (to.d[1] * du) / 3],
+          to.p,
+        ));
+        from = to;
+      }
+    }
+    parts.push('Z');
+  }
+  return [parts.join(' ')];
+}
+
 // ── Inner polygon ─────────────────────────────────────────────────────────────
 export function buildInnerPolygonPath(cx: number, cy: number, cfg: StarShapeProps): string {
   const r = cfg.outerRadius * cfg.innerRadiusRatio * 0.95;
@@ -220,6 +287,7 @@ export function buildStarPaths(cx: number, cy: number, cfg: StarShapeProps): str
     case 'spike':          return buildSpike(cx, cy, cfg);
     case 'kite':           return buildKite(cx, cy, cfg);
     case 'petal':          return buildPetal(cx, cy, cfg);
+    case 'swirl':          return buildSwirl(cx, cy, cfg);
     default:               return build9_2(cx, cy, cfg);
   }
 }

@@ -3,7 +3,7 @@ id: overview
 title: Overview
 order: 0
 status: current
-last_updated: 2026-06-10
+last_updated: 2026-12-07
 owner: @naim
 linked_paths: package.json, CLAUDE.md, AGENTS.md, app/page.tsx
 summary: A free web tool for creating nine-pointed star designs and nine-fold image mandalas.
@@ -15,7 +15,7 @@ summary: A free web tool for creating nine-pointed star designs and nine-fold im
 designs and exporting them as PNG, SVG, or JPG. It has two modes you switch
 between at the top of the control sidebar:
 
-- **Geometry** — generates nine-pointed stars purely from math (six star types,
+- **Geometry** — generates nine-pointed stars purely from math (seven star types,
   with controls for shape, fill, stroke, container, and effects). The entire
   design is encoded in the URL, so any creation is shareable by link.
 - **Images** — lets you upload your own images (SVG/PNG/JPG) and arranges each

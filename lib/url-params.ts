@@ -40,6 +40,9 @@ const LAYER_KEY_MAP = {
   shadowColor: 'shc',
   petalWidth: 'pw',
   petalCurve: 'pc',
+  swirlSpan: 'sp',
+  swirlWrap: 'wr',
+  swirlTwist: 'tw',
   visible: 'v',
   opacity: 'o',
   offsetX: 'x',
@@ -72,7 +75,7 @@ const LEGACY_IGNORED_KEYS = new Set(['shx', 'shy']);
 const NUMERIC_LAYER_KEYS = new Set<LayerKey>([
   'outerRadius', 'innerRadiusRatio', 'rotation', 'fillOpacity', 'strokeWidth',
   'curveIntensity', 'cornerRounding', 'glowRadius', 'shadowBlur', 'petalWidth',
-  'petalCurve', 'opacity', 'offsetX', 'offsetY',
+  'petalCurve', 'swirlSpan', 'swirlWrap', 'swirlTwist', 'opacity', 'offsetX', 'offsetY',
 ]);
 
 // Append this layer's non-default fields to `params`, each short key optionally

@@ -9,7 +9,7 @@
 // On each user-visible release: bump APP_VERSION to match and add a CHANGELOG
 // entry below (newest first). The header shows a dot while the visitor's last
 // seen version is older than APP_VERSION.
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.3.4';
 
 export interface ChangelogEntry {
   version: string;
@@ -21,6 +21,15 @@ export interface ChangelogEntry {
 // Newest first — CHANGELOG[0] is the current release (shown expanded in the
 // dialog; the rest sit behind "Show full changelog").
 export const CHANGELOG: ChangelogEntry[] = [
+  {
+    version: '1.3.4',
+    date: '2026-12-07',
+    title: 'A new star type: Swirl Star',
+    items: [
+      'Arcs that run from tip to tip around a center circle, woven into rings.',
+      'Three new sliders shape it: Swirl Span, Swirl Wrap and Swirl Twist. Inner Ratio sets the size of the circle.',
+    ],
+  },
   {
     version: '1.3.0',
     date: '2026-07-06',

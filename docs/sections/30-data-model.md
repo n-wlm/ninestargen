@@ -3,9 +3,9 @@ id: data-model
 title: Data model
 order: 30
 status: current
-last_updated: 2026-07-06
+last_updated: 2026-12-07
 owner: @naim
-linked_paths: types/star.ts, types/geometry.ts, types/composition.ts, hooks/useStarComposition.ts, lib/history.ts, lib/url-params.ts, lib/project-metadata.ts, lib/recent-colors.ts, lib/changelog.ts
+linked_paths: types/star.ts, lib/star-geometry.ts, types/geometry.ts, types/composition.ts, hooks/useStarComposition.ts, lib/history.ts, lib/url-params.ts, lib/project-metadata.ts, lib/recent-colors.ts, lib/changelog.ts
 summary: The three config shapes — StarConfig, CompositionConfig/ImageLayer, and HistoryEntry.
 ---
 
@@ -52,11 +52,36 @@ erDiagram
 Defined in [types/star.ts](types/star.ts). ~30 fields covering shape
 (`starType`, `outerRadius`, `innerRadiusRatio`, `rotation`, `curveIntensity`,
 `cornerRounding`), fill/stroke/gradient, background, outer container, effects
-(glow/shadow), petal params, and export size. `DEFAULT_CONFIG` holds the
+(glow/shadow), petal params, swirl params, and export size. `DEFAULT_CONFIG` holds the
 defaults (e.g. `outerRadius: 250`). Serialised compactly to URL params via
 [lib/url-params.ts](lib/url-params.ts) (short key map). `StarConfig` remains the
 legacy single-star vocabulary (presets, old URLs, old history); the live
 geometry state is now a **GeometryComposition** (below).
+
+### Star types and their own parameters
+
+`StarType` has seven values, built in [lib/star-geometry.ts](lib/star-geometry.ts):
+`9-2`, `9-4`, `3-triangles`, `spike`, `kite`, `petal`, `swirl`. Two types carry
+parameters of their own, the sliders of the other types are disabled for them
+(and theirs for the others):
+
+| Type | Fields | Meaning |
+| --- | --- | --- |
+| `petal` | `petalWidth`, `petalCurve` | width and curvature of each petal |
+| `swirl` | `swirlSpan` (1–18, default 6), `swirlWrap` (1–12, default 4.5), `swirlTwist` (degrees, −180–180, default 25), plus the shared `innerRadiusRatio` | see below |
+
+**Swirl Star.** Each arc runs from one tip around the centre to the tip
+`swirlSpan` places further on and touches a centre circle of radius
+`outerRadius × innerRadiusRatio` on the way. In polar form, with `u` from −1
+(start tip) to 1 (end tip): radius `r + (R − r)·|u|^swirlWrap`, angle
+`mid + u·halfSweep + swirlTwist·(1 − u²)`. A higher wrap keeps the arc on the
+circle for longer and narrows the tips, twist turns the wrapped middle against
+the fixed tips and gives the star a direction of spin. From a span of 9 up an arc
+goes once or more all the way round the centre before it lands. A span that
+shares a factor with 9 falls into separate loops (three for 3, 6, 12, 15, nine
+for 9 and 18, where every arc returns to its own tip), every other span is one
+closed line. The path is emitted as cubic segments (one per 10° of turn), so
+SVG exports stay smooth at any size. URL keys: `sp`, `wr`, `tw`.
 
 ## GeometryComposition & GeometryLayer — geometry layers
 

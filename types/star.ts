@@ -4,7 +4,8 @@ export type StarType =
   | '3-triangles'
   | 'spike'
   | 'kite'
-  | 'petal';
+  | 'petal'
+  | 'swirl';
 
 export type FillType = 'solid' | 'linear-gradient' | 'radial-gradient' | 'none';
 export type StrokeDash = 'solid' | 'dashed' | 'dotted';
@@ -57,6 +58,11 @@ export interface StarConfig {
   petalWidth: number;
   petalCurve: number;
 
+  // --- Swirl-specific ---
+  swirlSpan: number;          // 1–18: tips each arc travels around the centre
+  swirlWrap: number;          // 1–12: how long each arc hugs the centre circle
+  swirlTwist: number;         // -180–180 (degrees): turns the centre against the tips
+
   // --- Export ---
   exportWidth: number;
   exportHeight: number;
@@ -99,6 +105,10 @@ export const DEFAULT_CONFIG: StarConfig = {
   petalWidth: 0.4,
   petalCurve: 0.6,
 
+  swirlSpan: 6,
+  swirlWrap: 4.5,
+  swirlTwist: 25,
+
   exportWidth: 1024,
   exportHeight: 1024,
 };
@@ -110,8 +120,9 @@ export const STAR_TYPE_LABELS: Record<StarType, string> = {
   spike: 'Spike Star',
   kite: 'Kite Star',
   petal: 'Petal Rose',
+  swirl: 'Swirl Star',
 };
 
 export const STAR_TYPES_ORDERED: StarType[] = [
-  '9-2', '9-4', '3-triangles', 'spike', 'kite', 'petal',
+  '9-2', '9-4', '3-triangles', 'spike', 'kite', 'petal', 'swirl',
 ];
